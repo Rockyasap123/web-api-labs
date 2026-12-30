@@ -4,15 +4,18 @@ import SignupPage from "./pages/signupPage";
 import TasksPage from "./pages/tasksPage";
 import StartPage from "./pages/startPage";
 import ProfilePage from "./pages/profilePage";
+import AuthContextProvider from "./contexts/authContext";
+import ProtectedRoutes from "./protectedRoutes";
 import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
 import './App.css';
+import { useState } from 'react';
 
 const App = () => {
   return (
     <BrowserRouter>
+      <AuthContextProvider>
         {/* App Header */}
           <Container component="main">
             <Typography
@@ -33,15 +36,17 @@ const App = () => {
             </Typography>
           </Container>
         {/* End App Header */}
-
         <Routes>
           <Route path="/" element={< StartPage />} />
           <Route path="/login" element={< LoginPage />} />
           <Route path="/signup" element={< SignupPage />} />
-          <Route path="/tasks" element={< TasksPage />} />
           <Route path="/profile" element={< ProfilePage />} />
+          <Route element={<ProtectedRoutes />}>
+            <Route path="/tasks" element={< TasksPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+      </AuthContextProvider>
     </BrowserRouter>
   );
 };
