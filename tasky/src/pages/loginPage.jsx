@@ -1,70 +1,77 @@
 import { useContext, useState } from "react";
-import { Navigate, useLocation, Link } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { AuthContext } from "../contexts/authContext";
-import { Container, Paper, Typography, TextField, Button, Stack, Link as MuiLink } from "@mui/material";
+import { Link } from "react-router";
+import { Container, Typography, TextField, Button, Stack } from "@mui/material";
 
 const LoginPage = () => {
     const context = useContext(AuthContext);
-    const location = useLocation();
 
     const [userName, setUserName] = useState("");
     const [password, setPassword] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
-    const login = (e) => {
-        e.preventDefault();
-        context.authenticate(userName, password);
+    const login = async () => {
+        setErrorMessage("");
+        const result = await context.authenticate(userName, password);
+
+        if (!result.token) {
+            setErrorMessage(result.msg);
+        }
     };
 
-    // Go back to the page the user asked for, or "/" by default
-    const from = location.state?.from?.pathname || "/";
+    let location = useLocation();
+
+    // Set 'from' to path where browser is redirected after a successful login - either / or the protected path user requested
+    const { from } = location.state ? { from: location.state.from.pathname } : { from: "/" };
 
     if (context.isAuthenticated === true) {
         return <Navigate to={from} />;
     }
 
     return (
-        <Container maxWidth="xs">
-            <Paper elevation={6} sx={{ p: 4, mt: 4, borderRadius: 3, borderTop: "6px solid gray" }}>
-                <Stack component="form" spacing={2} onSubmit={login}>
-                    <Typography variant="h4" component="h2" align="center">
-                        Welcome back
+        <Container maxWidth="xs" sx={{ mt: 4, textAlign: "center" }}>
+            <Stack spacing={2}>
+                <Typography variant="h4">
+                    Login page
+                </Typography>
+
+                <Typography>
+                    You must log in to view the protected pages
+                </Typography>
+
+                <TextField
+                    id="username"
+                    label="User name"
+                    onChange={e => {
+                        setUserName(e.target.value);
+                    }}
+                />
+
+                <TextField
+                    id="password"
+                    label="Password"
+                    type="password"
+                    onChange={e => {
+                        setPassword(e.target.value);
+                    }}
+                />
+
+                {errorMessage && (
+                    <Typography color="error" role="alert">
+                        {errorMessage}
                     </Typography>
+                )}
 
-                    <Typography align="center" color="text.secondary">
-                        Log in to view your tasks
-                    </Typography>
+                <Button variant="contained" onClick={login}>
+                    Log in
+                </Button>
 
-                    <TextField
-                        label="User name"
-                        value={userName}
-                        onChange={(e) => setUserName(e.target.value)}
-                        autoComplete="username"
-                        required
-                        fullWidth
-                    />
-
-                    <TextField
-                        label="Password"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        autoComplete="current-password"
-                        required
-                        fullWidth
-                    />
-
-                    <Button type="submit" variant="contained" size="large" fullWidth>
-                        Log in
-                    </Button>
-
-                    <Typography align="center">
-                        Not registered?{" "}
-                        <MuiLink component={Link} to="/signup">
-                            Sign up!
-                        </MuiLink>
-                    </Typography>
-                </Stack>
-            </Paper>
+                <Typography>
+                    Not Registered? {" "}
+                    <Link to="/signup">Sign Up!</Link>
+                </Typography>
+            </Stack>
         </Container>
     );
 };
