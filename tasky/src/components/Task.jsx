@@ -97,7 +97,7 @@ const Task = (props) => {
             marginTop: '10px',
         }}
       >
-        Priority: {props.priorityLevel}
+        Priority: {props.priority}
       </Typography>
 
     </CardContent>
