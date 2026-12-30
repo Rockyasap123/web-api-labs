@@ -10,13 +10,13 @@ import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import './App.css';
-import { useState } from 'react';
+import Header from "./components/SiteHeader";
 
 const App = () => {
   return (
     <BrowserRouter>
       <AuthContextProvider>
-        {/* App Header */}
+        <Header />
           <Container component="main">
             <Typography
               component="h1"
@@ -35,7 +35,6 @@ const App = () => {
               Tasky
             </Typography>
           </Container>
-        {/* End App Header */}
         <Routes>
           <Route path="/" element={< StartPage />} />
           <Route path="/login" element={< LoginPage />} />
